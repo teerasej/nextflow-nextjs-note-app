@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import NoteEditor from "@/components/NoteEditor";
-import { getNote, saveNote, deleteNote } from "@/lib/notes";
+import { getNote, saveNote, deleteNote, togglePin } from "@/lib/notes";
 
 export default function NoteDetailPage() {
   const router = useRouter();
@@ -12,6 +12,7 @@ export default function NoteDetailPage() {
 
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const [pinned, setPinned] = useState(false);
   const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
@@ -22,6 +23,7 @@ export default function NoteDetailPage() {
     }
     setTitle(note.title);
     setContent(note.content);
+    setPinned(note.pinned);
   }, [id]);
 
   const handleSave = () => {
@@ -33,6 +35,11 @@ export default function NoteDetailPage() {
   const handleDelete = () => {
     deleteNote(id);
     router.push("/");
+  };
+
+  const handlePin = () => {
+    togglePin(id);
+    setPinned(!pinned);
   };
 
   if (notFound) {
@@ -71,8 +78,18 @@ export default function NoteDetailPage() {
           Cancel
         </button>
         <button
+          onClick={handlePin}
+          className={`ml-auto px-5 py-2 rounded-lg transition-colors font-medium ${
+            pinned
+              ? "bg-blue-100 text-blue-600 hover:bg-blue-200"
+              : "border border-gray-300 hover:bg-gray-100"
+          }`}
+        >
+          {pinned ? "📌 Pinned" : "📌 Pin"}
+        </button>
+        <button
           onClick={handleDelete}
-          className="ml-auto px-5 py-2 rounded-lg border border-red-300 text-red-600 hover:bg-red-50 transition-colors font-medium"
+          className="px-5 py-2 rounded-lg border border-red-300 text-red-600 hover:bg-red-50 transition-colors font-medium"
         >
           Delete
         </button>
