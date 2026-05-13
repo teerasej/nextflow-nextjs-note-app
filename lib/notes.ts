@@ -4,6 +4,7 @@ export interface Note {
   content: string;
   createdAt: string;
   updatedAt: string;
+  pinned: boolean;
 }
 
 const STORAGE_KEY = "nextflow_notes";
@@ -23,9 +24,12 @@ function writeStorage(notes: Note[]): void {
 }
 
 export function getNotes(): Note[] {
-  return readStorage().sort(
-    (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
-  );
+  return readStorage().sort((a, b) => {
+    if (a.pinned !== b.pinned) {
+      return a.pinned ? -1 : 1;
+    }
+    return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+  });
 }
 
 export function getNote(id: string): Note | undefined {
@@ -53,6 +57,7 @@ export function saveNote(
     content: input.content,
     createdAt: now,
     updatedAt: now,
+    pinned: false,
   };
   writeStorage([...notes, newNote]);
   return newNote;
@@ -60,4 +65,13 @@ export function saveNote(
 
 export function deleteNote(id: string): void {
   writeStorage(readStorage().filter((n) => n.id !== id));
+}
+
+export function togglePin(id: string): void {
+  const notes = readStorage();
+  const index = notes.findIndex((n) => n.id === id);
+  if (index !== -1) {
+    notes[index].pinned = !notes[index].pinned;
+    writeStorage(notes);
+  }
 }
